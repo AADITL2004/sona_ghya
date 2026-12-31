@@ -12,7 +12,7 @@ html,body{height:100%;margin:0}
 body{background:#f6e3a6;color:var(--ink);color-scheme:light;font:500 17px/1.45 Mukta,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;overflow:hidden}
 #stage>canvas{position:absolute;inset:0;width:100%;height:100%}
-#old{pointer-events:none;opacity:0}#anim{touch-action:none}#rain{pointer-events:none;z-index:5}
+#old{pointer-events:none;opacity:0}#anim{touch-action:none}#rain{pointer-events:none;z-index:5}#stage>canvas.idle{display:none}
 section{position:absolute;inset:0;display:none;pointer-events:none}
 section.on{display:flex;flex-direction:column;align-items:center}
 section>*{pointer-events:auto}
@@ -20,7 +20,7 @@ section>*{pointer-events:auto}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes in{from{opacity:0}}
 .mid.on>:not(.leaf,#closed,#opened),#opened>:not(.leaf){animation:up .32s cubic-bezier(.2,.8,.2,1) both}
 .mid.on>.leaf~*,#opened>.leaf~*{animation-delay:.08s}
-#write .leaf>:not(canvas),#closed>*{animation:in .32s ease-out both}
+#write .leaf>:not(canvas,img),#closed>*{animation:in .32s ease-out both}
 #cover{transition:opacity .18s}#cover.off{opacity:0;pointer-events:none}#cover.off *{pointer-events:none}
 button,.btn{transition:transform .12s}
 h1,h2{font-family:"Yatra One",Mukta,serif;font-weight:400;line-height:1.1;margin:0;text-align:center}
@@ -34,7 +34,7 @@ button.link{border:0;background:none;text-decoration:underline;text-underline-of
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main id="stage">
-<canvas id="bg"></canvas><canvas id="old" aria-hidden="true"></canvas><canvas id="anim" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas>
+<canvas id="bg"></canvas><canvas id="old" class="idle" aria-hidden="true"></canvas><canvas id="anim" aria-hidden="true"></canvas><canvas id="rain" class="idle" aria-hidden="true"></canvas>
 <style>
 /* the sign sits on a gold leaf painted in cover(); --u is one scene unit, --sy the leaf's centre */
 #cover h1{position:absolute;left:50%;top:calc(var(--sy) - 49*var(--u));width:calc(300*var(--u));margin-left:calc(-150*var(--u));font-size:calc(43*var(--u));display:grid;grid-template-columns:1fr 1fr;pointer-events:none}
@@ -55,7 +55,7 @@ button.link{border:0;background:none;text-decoration:underline;text-underline-of
 <style>
 .mid{justify-content:safe center;gap:14px;padding:16px;overflow-y:auto}
 .leaf{position:relative;width:min(100%,440px,56vh);aspect-ratio:1/.9;flex:none}
-.leaf canvas{position:absolute;inset:0;width:100%;height:100%}
+.leaf canvas,.leaf img{position:absolute;inset:0;width:100%;height:100%}
 .leaf .t{position:absolute;font:700 18px/1.3 Kalam,cursive;color:#1f1508;background:none;border:0;text-align:center;padding:0;margin:0;overflow-wrap:anywhere}
 .t.to{left:9%;width:34%;top:24%}.t.from{left:57%;width:34%;top:24%}
 .t.msg{left:14%;width:72%;top:45%;height:32%;resize:none;font-size:20px;line-height:1.32}
@@ -68,7 +68,7 @@ textarea.t:focus,input.t:focus{outline:2px solid #1f5f8f;outline-offset:2px;bord
 /* wishes: a staggered two-by-two of painted tiles, wide-narrow then narrow-wide */
 #ideas{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:8px;width:min(100%,440px)}
 #ideas button{position:relative;border:0;background:none;border-radius:0;min-height:76px;padding:6px 5px 6px 59px;justify-content:flex-start;text-align:left;font:700 17px/1.2 Kalam,cursive;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
-#ideas canvas{position:absolute;inset:0;width:100%;height:100%}#ideas span{position:relative;text-wrap:balance}
+#ideas img{position:absolute;inset:0;width:100%;height:100%}#ideas span{position:relative;text-wrap:balance}
 #ideas button:nth-child(1),#ideas button:nth-child(4){grid-column:span 9}#ideas button:nth-child(2),#ideas button:nth-child(3){grid-column:span 11}
 #ideas button:nth-child(1){transform:rotate(-1.3deg)}#ideas button:nth-child(2){transform:rotate(.9deg)}#ideas button:nth-child(3){transform:rotate(.7deg)}#ideas button:nth-child(4){transform:rotate(-1.1deg)}
 #ideas button[aria-pressed=true]{transform:rotate(0) scale(1.03);z-index:1}
@@ -76,7 +76,7 @@ textarea.t:focus,input.t:focus{outline:2px solid #1f5f8f;outline-offset:2px;bord
 @media(max-height:700px){#write{gap:10px}#write .leaf{width:min(100%,44vh)}#ideas button{min-height:62px;font-size:16px}#err:empty{margin-top:-10px}}
 </style>
 <section id="write" class="mid"><h2>Write on your leaf</h2>
-<div class="leaf"><canvas data-k="green"></canvas>
+<div class="leaf"><img data-k="green" alt="">
 <label class="lab" style="left:9%" for="to">For</label><label class="lab" style="left:57%" for="from">From</label>
 <input class="t to" id="to" maxlength="16" placeholder="their name" autocomplete="off"><input class="t from" id="from" maxlength="16" placeholder="your name" autocomplete="off">
 <textarea class="t msg" id="msg" maxlength="100" aria-label="Your wish" placeholder="A wish for their year"></textarea></div>
@@ -84,12 +84,12 @@ textarea.t:focus,input.t:focus{outline:2px solid #1f5f8f;outline-offset:2px;bord
 <div class="row"><button id="back">Back to the tree</button><button class="main" id="done">Now make it gold</button></div></section>
 
 <section id="rub" class="mid"><h2>Rub it with your thumb</h2>
-<div class="leaf"><canvas data-k="gold"></canvas><canvas id="mask" style="touch-action:none;cursor:grab"></canvas><p class="t to o-to"></p><p class="t from o-from"></p><p class="t msg o-msg"></p></div>
+<div class="leaf"><img data-k="gold" alt=""><canvas id="mask" style="touch-action:none;cursor:grab"></canvas><p class="t to o-to"></p><p class="t from o-from"></p><p class="t msg o-msg"></p></div>
 <p class="note" id="rubnote" role="status">Green now. Keep rubbing.</p><button class="link" id="auto">Turn it gold for me</button></section>
 
 <style>#url{width:min(100%,400px);height:46px;border:2.5px solid var(--ink);background:#fffaf0;font:500 16px Mukta,sans-serif;padding:0 12px;border-radius:4px;color:var(--ink)}#rub .t,#open .t{pointer-events:none}</style>
 <section id="send" class="mid"><h2 id="sendh">It’s gold. Give it away.</h2>
-<div class="leaf" style="width:min(86%,360px,40vh)"><canvas data-k="gold"></canvas></div>
+<div class="leaf" style="width:min(86%,360px,40vh)"><img data-k="gold" alt=""></div>
 <input id="url" readonly aria-label="Link to your leaf">
 <div class="row"><button class="main" id="copy">Copy the link</button><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="share" hidden>Share</button></div>
 <p class="note" id="sendnote" role="status">Whoever has the link can read the leaf.</p>
@@ -106,7 +106,7 @@ textarea.t:focus,input.t:focus{outline:2px solid #1f5f8f;outline-offset:2px;bord
 </style>
 <section id="open" class="mid"><div id="closed"><h2 id="hi"></h2><button id="tap" aria-label="Read the leaf"></button><p class="note">Tap the leaf to read it</p></div>
 <div id="opened" hidden><p id="blessing" lang="hi">सोनं घ्या,<br>सोन्यासारखं राहा</p>
-<div class="leaf"><canvas data-k="gold"></canvas><p class="t to o-to"></p><p class="t from o-from"></p><p class="t msg o-msg"></p></div>
+<div class="leaf"><img data-k="gold" alt=""><p class="t to o-to"></p><p class="t from o-from"></p><p class="t msg o-msg"></p></div>
 <p class="note">Take this gold, and stay as good as gold.<br><span id="hops"></span></p>
 <button class="main" id="pass">Pass the gold on</button></div></section>
 </main>
@@ -332,13 +332,18 @@ const enc=()=>{const b=new TextEncoder().encode(JSON.stringify([L.to,L.from,L.ms
 function dec(h){try{if(!h.startsWith('#leaf-'))return null;const s=h.slice(6).replace(/-p/g,'+').replace(/-s/g,'/'),a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
   if(!Array.isArray(a))return null;const t=(v,n)=>String(v??'').slice(0,n);return{to:t(a[0],16),from:t(a[1],16),msg:t(a[2],100),hops:Math.max(1,Math.min(9999,a[3]|0))}}catch{return null}}
 const link=()=>(/claude/.test(location.hostname)||!/^http/.test(location.protocol)||location.origin==='null'?HOME:location.href.split('#')[0])+'#'+enc();
-function paintLeaves(sec){sec.querySelectorAll('canvas[data-k]').forEach(c=>{const w=c.clientWidth;if(!w||c.dataset.w==w+c.dataset.k)return;c.dataset.w=w+c.dataset.k;draw(c,c.dataset.k)})}
-function draw(c,k){const w=c.clientWidth,h=c.clientHeight;c.width=w*D;c.height=h*D;const x=c.getContext('2d');x.scale(D,D);x.translate(w/2,h*.47);seed=k==='gold'?12:9;leaf(x,k,w*.485,true)}
+/* Each big leaf is painted once and shown everywhere as an image. Live canvases are kept to the ones that move:
+   iOS in-app browsers can leave stale copies of stacked canvases on screen. */
+const ART2={};
+function leafArt(k){if(ART2[k])return ART2[k];const w=440,c=document.createElement('canvas');c.width=w*D;c.height=w*.9*D;const x=c.getContext('2d');x.scale(D,D);x.translate(w/2,w*.9*.47);seed=k==='gold'?12:9;leaf(x,k,w*.485,true);
+  const u=c.toDataURL();document.querySelectorAll(`img[data-k=${k}]`).forEach(e=>e.src=u);return ART2[k]=c}
+function draw(c,k){c.width=c.clientWidth*D;c.height=c.clientHeight*D;c.getContext('2d').drawImage(leafArt(k),0,0,c.width,c.height)}
+const idle=(c,on)=>{if(on){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height)}c.classList.toggle('idle',on)};
 const cache={},ease=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
 const paint=k=>{const id=k+W+'x'+H;if(cache[k]?.id===id)return cache[k];k==='cover'?cover():close(k==='hand');const c=document.createElement('canvas');c.width=bg.width;c.height=bg.height;c.getContext('2d').drawImage(bg,0,0);return cache[k]=Object.assign(c,{id})};
 const stamp=(to,from)=>{const c=to.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(from,0,0)};
 function backdrop(k=view==='cover'?'cover':view==='open'&&!$('closed').hidden?'hand':'close'){const id=k+W+'x'+H;if(painted===id)return;const o=$('old'),had=painted&&cache[painted.replace(/\d+x\d+$/,'')];painted=id;const c=paint(k);
-  if(had&&had.width===o.width&&!still){stamp(o,had);o.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in-out'})}stamp(bg,c)}
+  if(had&&had.width===o.width&&!still){idle(o,false);stamp(o,had);const f=o.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in-out'});o.f=f;f.onfinish=()=>o.f===f&&idle(o,true)}stamp(bg,c)}
 /* a leaf glides from where it was to where the next screen puts it */
 const seen=()=>{const e=[...document.querySelectorAll('section.on .leaf')].find(e=>e.offsetWidth);return e?.getBoundingClientRect()};
 function glide(sec,a){const e=[...sec.querySelectorAll('.leaf')].find(e=>e.offsetWidth);if(!a||!e||still)return;const b=e.getBoundingClientRect();
@@ -346,8 +351,9 @@ function glide(sec,a){const e=[...sec.querySelectorAll('.leaf')].find(e=>e.offse
 function go(v,from=seen()){const was=view;view=v;$('cover').classList.remove('off');document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===v));
   if(v==='open'){$('hi').textContent=L.from?L.from+' has brought you gold':'Someone has brought you gold';$('hops').textContent=L.hops>1?`This gold has been given ${L.hops} times.`:'You’re the first to hold it.'}
   backdrop();for(const k of['to','from','msg']){document.querySelectorAll('.o-'+k).forEach(e=>e.textContent=L[k]);if(v==='write')$(k).value=L[k]}
-  paintLeaves($(v));if(v==='write')drawTiles();if(v==='rub')startRub();if(v==='send'){const u=link();$('sendh').textContent=L.to?`It’s gold. Give it to ${L.to}.`:'It’s gold. Give it away.';$('url').value=u;$('copy').textContent='Copy the link';$('wa').href='https://wa.me/?text='+encodeURIComponent(`सोनं घ्या, सोन्यासारखं राहा! ${L.to?L.to+', ':''}I’ve brought you some gold for 2027: ${u}`);$('share').hidden=!navigator.share||/claude/.test(location.hostname)}
-  $(v).scrollTop=0;if(v!=='cover'&&was!=='cover'||v==='open')glide($(v),from);{const c=an.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,an.width,an.height)}tick()}
+  leafArt('green');leafArt('gold');if(v==='write')drawTiles();if(v==='rub')startRub();if(v==='send'){const u=link();$('sendh').textContent=L.to?`It’s gold. Give it to ${L.to}.`:'It’s gold. Give it away.';$('url').value=u;$('copy').textContent='Copy the link';$('wa').href='https://wa.me/?text='+encodeURIComponent(`सोनं घ्या, सोन्यासारखं राहा! ${L.to?L.to+', ':''}I’ve brought you some gold for 2027: ${u}`);$('share').hidden=!navigator.share||/claude/.test(location.hostname)}
+  $(v).scrollTop=0;if(v!=='cover'&&was!=='cover'||v==='open')glide($(v),from);{const live=v==='cover'||v==='open'&&!$('closed').hidden;if(live)idle(an,false);else{const off=()=>{if(view===v)idle(an,true)},m=$(v).querySelector('img[data-k]');
+    if(v==='write'&&m?.decode)Promise.race([m.decode(),new Promise(r=>setTimeout(r,250))]).then(off,off);else off()}}tick()}
 
 /* ---------- moving leaves ---------- */
 function tick(){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
@@ -367,17 +373,16 @@ function frame(t){const c=an.getContext('2d'),dt=Math.min(.034,(t-lt)/1000||.016
       if(k===1){fly=null;f.on=false;f.free=false;held=null;go('write');return}}}
   if(view==='open'&&!$('closed').hidden){more=!still;c.translate(0,still?0:Math.sin(t/800)*4);seed=4;offered(c)}
   const g=rain.getContext('2d');if(coins.length){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,rain.width,rain.height);g.setTransform(D,0,0,D,0,0);
-    coins=coins.filter(o=>o.y<H+30&&o.t<1.5);for(const o of coins){o.t+=dt;o.v+=1500*dt;o.y+=o.v*dt;o.x+=o.u*dt;o.a+=o.w*dt;g.globalAlpha=Math.min(1,(1.5-o.t)*4);g.save();g.translate(o.x,o.y);g.rotate(o.r);g.scale(Math.cos(o.a),1);g.drawImage(coin(),-15*o.s,-15*o.s,30*o.s,30*o.s);g.restore()}g.globalAlpha=1;more=true;if(!coins.length)g.clearRect(0,0,W,H)}
+    coins=coins.filter(o=>o.y<H+30&&o.t<1.5);for(const o of coins){o.t+=dt;o.v+=1500*dt;o.y+=o.v*dt;o.x+=o.u*dt;o.a+=o.w*dt;g.globalAlpha=Math.min(1,(1.5-o.t)*4);g.save();g.translate(o.x,o.y);g.rotate(o.r);g.scale(Math.cos(o.a),1);g.drawImage(coin(),-15*o.s,-15*o.s,30*o.s,30*o.s);g.restore()}g.globalAlpha=1;more=true;if(!coins.length)idle(rain,true)}
   if(more)raf=requestAnimationFrame(frame)}
 const turn=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k};
-let big,bigW;function piece(c,l,x,y,r,s,mix=0){c.save();c.translate(x,y);c.rotate(r);const u=l.s*s;if(mix<1){c.globalAlpha=1;c.drawImage(l.img,-u*1.2,-u*1.1,u*2.4,u*2.4)}if(mix>0&&big){c.globalAlpha=mix;c.drawImage(big,-u*1.2,-u*1.1,u*2.4,u*2.4)}c.restore()}
+function piece(c,l,x,y,r,s,mix=0){c.save();c.translate(x,y);c.rotate(r);const u=l.s*s;if(mix<1){c.globalAlpha=1;c.drawImage(l.img,-u*1.2,-u*1.1,u*2.4,u*2.4)}if(mix>0){const w=u/.485;c.globalAlpha=mix;c.drawImage(leafArt('green'),-w/2,-w*.9*.47,w,w*.9)}c.restore()}
 /* where the writing page will place its leaf, so the plucked one lands exactly there */
 function target(){const w=$('write');w.style.cssText='display:flex;visibility:hidden';const b=w.querySelector('.leaf').getBoundingClientRect();w.style.cssText='';return b}
-function bigLeaf(w){if(bigW===w)return;bigW=w;const s=w*.485;big=document.createElement('canvas');big.width=big.height=s*2.4*D;const x=big.getContext('2d');x.scale(D,D);x.translate(s*1.2,s*1.1);seed=9;leaf(x,'green',s,true)}
-function launch(l){const b=target();bigLeaf(b.width);const r=turn(0,l.r+l.a,1),free=l===held&&l.free;fly={l,x:free?l.fx:l.cx+l.dx*.18,y:free?l.fy:l.cy+l.dy*.18,r,s:free?1.12:1,X:(b.x+b.width/2-W/2)/U,Y:(b.y+b.height*.47-(H-800*U))/U,S:b.width*.485/U/l.s};if(!free)kick(l);held=null;say.hidden=true;$('cover').classList.add('off');backdrop('close');tick()}
+function launch(l){const b=target();leafArt('green');const r=turn(0,l.r+l.a,1),free=l===held&&l.free;fly={l,x:free?l.fx:l.cx+l.dx*.18,y:free?l.fy:l.cy+l.dy*.18,r,s:free?1.12:1,X:(b.x+b.width/2-W/2)/U,Y:(b.y+b.height*.47-(H-800*U))/U,S:b.width*.485/U/l.s};if(!free)kick(l);held=null;say.hidden=true;$('cover').classList.add('off');backdrop('close');tick()}
 const kick=l=>{for(const o of spots){const d=Math.hypot(o.cx-l.cx,o.cy-l.cy);if(o!==l&&d<110)o.v+=(1-d/110)*(o.cx<l.cx?-5:5)}};
 let coinC;function coin(){if(coinC)return coinC;coinC=document.createElement('canvas');coinC.width=coinC.height=96;const c=coinC.getContext('2d');c.scale(3,3);c.translate(16,16);seed=3;wash(c,ell(0,0,12,12),'#f7bd2b',{ko:true,b:.5,n:3,sh:'#d97f10'});loop(c,ell(0,0,12,12),2.8);loop(c,ell(0,0,7.5,7.5),1.3);return coinC}
-function shower(){if(still)return;const b=seen();if(!b)return;const x=b.x+b.width/2,y=b.y+b.height*.45;for(let i=0;i<30;i++){const a=i/30*TAU,R=b.width*.42;coins.push({x:x+Math.cos(a)*R,y:y+Math.sin(a)*R*.8,u:Math.cos(a)*(150+Math.random()*130),v:Math.sin(a)*220-330-Math.random()*160,a:Math.random()*6,w:7+Math.random()*6,r:Math.random()*3,s:.7+Math.random()*.55,t:0})}tick()}
+function shower(){if(still)return;const b=seen();if(!b)return;const x=b.x+b.width/2,y=b.y+b.height*.45;for(let i=0;i<30;i++){const a=i/30*TAU,R=b.width*.42;coins.push({x:x+Math.cos(a)*R,y:y+Math.sin(a)*R*.8,u:Math.cos(a)*(150+Math.random()*130),v:Math.sin(a)*220-330-Math.random()*160,a:Math.random()*6,w:7+Math.random()*6,r:Math.random()*3,s:.7+Math.random()*.55,t:0})}idle(rain,false);tick()}
 const at=e=>[(e.clientX-W/2)/U,(e.clientY-(H-800*U))/U];
 const say=document.createElement('p');say.className='note';say.setAttribute('role','status');say.style.cssText='position:absolute;background:#fffdf6;border:2.5px solid #1b130e;border-radius:50%/60%;padding:8px 18px;min-height:0;pointer-events:none;transform:translate(-50%,-100%)';say.hidden=true;$('cover').append(say);let sayT;
 an.addEventListener('pointerdown',e=>{if(view!=='cover'||fly)return;const[x,y]=at(e);let best=null,bd=1e9;for(const l of spots){if(!l.on)continue;const d=Math.hypot(x-l.cx,y-l.cy);if(d<l.s*1.35&&d<bd){bd=d;best=l}}
@@ -404,12 +409,12 @@ const TILE=['#f9c94f','#bcd36c','#f3a582','#a5d3e3'],ART=[
   c=>{/* cutting chai */const g=[[-11,-8],[11,-8],[9,18],[-9,18]].flatMap(p=>[p,p]);wash(c,g,'#e8f1ee',{ko:'#fffdf6',b:.3,n:0});wash(c,[[-10,-2],[10,-2],[8.5,17],[-8.5,17]].flatMap(p=>[p,p]),'#b5682c',{ko:'#d59555',b:.4,n:2});
     ink(c,[[-12,-9],[-9,18]],2.4,{e:.8});ink(c,[[-9,18],[0,19],[9,18]],2.8,{s:.8,e:.8});ink(c,[[12,-9],[9,18]],2.4,{e:.8});ink(c,[[-12,-8],[0,-6],[12,-8]],1.8,{s:.8,e:.8});for(const x of[-4,0,4])flick(c,x,1,x*.85,15,1.1);for(const x of[-5,4])ink(c,[[x,-12],[x+3,-16],[x-1,-20],[x+3,-25]],2)},
   c=>{/* a letter */c.rotate(-.12);const e=[[-20,-12],[20,-12],[20,13],[-20,13]];wash(c,e.flatMap(p=>[p,p]),'#fff3d6',{ko:'#fffdf6',b:.4,n:1});for(let i=0;i<4;i++)flick(c,...e[i],...e[(i+1)%4],2.6);ink(c,[[-20,-12],[-1,4],[20,-12]],2.4,{e:.7});wash(c,ell(0,3,5,5),'#d8432a',{ko:'#d8432a',b:.4,n:0});loop(c,ell(0,3,5,5),1.6)}];
-const tiles=[...IDEAS.keys()].map(i=>{const b=document.createElement('button'),t=document.createElement('span');b.type='button';t.textContent=IDEAS[i];b.append(document.createElement('canvas'),t);$('ideas').append(b);
+const tiles=[...IDEAS.keys()].map(i=>{const b=document.createElement('button'),t=document.createElement('span');b.type='button';t.textContent=IDEAS[i];{const m=new Image;m.alt='';b.append(m,t)};$('ideas').append(b);
   b.onclick=()=>{$('msg').value=L.msg=IDEAS[i];$('err').textContent='';drawTiles()};return b});
-function drawTiles(){tiles.forEach((b,i)=>{const on=L.msg===IDEAS[i],w=b.offsetWidth,h=b.offsetHeight,k=[w,h,on].join();b.setAttribute('aria-pressed',on);const cv=b.firstChild;if(!w||cv.dataset.k===k)return;cv.dataset.k=k;cv.width=w*D;cv.height=h*D;const c=cv.getContext('2d');c.scale(D,D);seed=50+i*9;
+function drawTiles(){tiles.forEach((b,i)=>{const on=L.msg===IDEAS[i],w=b.offsetWidth,h=b.offsetHeight,k=[w,h,on].join();b.setAttribute('aria-pressed',on);const im=b.firstChild;if(!w||im.dataset.k===k)return;im.dataset.k=k;const cv=document.createElement('canvas');cv.width=w*D;cv.height=h*D;const c=cv.getContext('2d');c.scale(D,D);seed=50+i*9;
   const m=4,e=[[m+rr(0,3),m+rr(0,3)],[w-m-rr(0,4),m+rr(0,3)],[w-m-rr(0,3),h-m-rr(0,3)],[m+rr(0,4),h-m-rr(0,3)]],q=e.flatMap((p,j)=>{const n=e[(j+1)%4];return[p,p,[(p[0]+n[0])/2+rr(-1,1),(p[1]+n[1])/2+rr(-1,1)]]});
   wash(c,q,TILE[i],{ko:true,b:1.4,n:5,lift:.45,d:.25});for(let j=0;j<4;j++){const p=e[j],n=e[(j+1)%4],x=(n[0]-p[0])*.012,y=(n[1]-p[1])*.02;ink(c,[[p[0]-x,p[1]-y],[(p[0]+n[0])/2+rr(-1,1),(p[1]+n[1])/2+rr(-1,1)],[n[0]+x,n[1]+y]],on?5:2.8,{s:.6,e:.4})}
-  c.save();c.translate(34,h/2);ART[i](c);c.restore()})}
+  c.save();c.translate(34,h/2);ART[i](c);c.restore();im.src=cv.toDataURL()})}
 for(const k of['to','from','msg'])$(k).oninput=()=>{L[k]=$(k).value;$('err').textContent='';drawTiles()};
 $('back').onclick=()=>go('cover');
 $('done').onclick=()=>{for(const k of['to','from','msg'])L[k]=$(k).value.trim();if(!L.msg){$('err').textContent='The leaf is blank. Write a wish or pick one.';$('msg').focus();return}document.activeElement?.blur();go('rub')};
@@ -423,7 +428,7 @@ $('pass').onclick=()=>{if(preview){preview=false;$('pass').textContent='Pass the
 $('why').onclick=()=>$('story').showModal();$('shut').onclick=()=>$('story').close();
 const fromHash=()=>{const d=dec(location.hash);if(d){L=d;preview=false;$('pass').textContent='Pass the gold on';receive();return true}};
 addEventListener('hashchange',fromHash);
-let rt;addEventListener('resize',()=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName)&&innerWidth===W)return;clearTimeout(rt);rt=setTimeout(()=>{fly=held=null;size();backdrop();if(view==='rub'){if(!rubbed)startRub()}paintLeaves($(view));if(view==='write')drawTiles();tick()},150)});
+let rt;addEventListener('resize',()=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName)&&innerWidth===W)return;clearTimeout(rt);rt=setTimeout(()=>{if(fly){fly.l.free=false;$('cover').classList.remove('off')}fly=held=null;size();backdrop();if(view==='rub'){if(!rubbed)startRub()}if(view==='write')drawTiles();tick()},150)});
 /* ---------- sound: a folk loop underneath, and a pair of taal on every click ---------- */
 const LOOP='sona-loop.mp3',PAD=1,LEN=38.4,VOL=.34;let ac,music,taals,soundOn=true,plain,hits=0;
 try{soundOn=localStorage.getItem('sona-sound')!=='off'}catch{}
@@ -446,6 +451,6 @@ const hot=self.claude?.hot;hot?.snapshot?.(()=>({view,L}));
 async function start(d){size();await Promise.race([Promise.all([document.fonts.load('700 23px Kalam','अरे'),document.fonts.load('60px "Yatra One"','सोनं')]),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
   if(d?.L&&d.view&&d.view!=='cover'&&d.view!=='open'){L=d.L;go(d.view)}else if(!fromHash())go('cover');
   /* paint the next backdrops while nobody is waiting; bg is restored in the same task */
-  setTimeout(()=>{if(fly||held)return;const now=painted.replace(/\d+x\d+$/,'');for(const k of['close',now])paint(k);if(cache[now])stamp(bg,cache[now])},700)}
+  setTimeout(()=>{if(fly||held)return;const now=painted.replace(/\d+x\d+$/,'');leafArt('green');leafArt('gold');for(const k of['close',now])paint(k);if(cache[now])stamp(bg,cache[now])},700)}
 hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
